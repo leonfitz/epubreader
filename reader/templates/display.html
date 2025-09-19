@@ -1,0 +1,388 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title> {{ title }} </title>
+        <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const saved_fontsize = localStorage.getItem("fontsize");
+                if (saved_fontsize) {
+                    const body = document.getElementById("book_wrap_div");
+                    body.style.fontSize = saved_fontsize + "%";
+                }
+                
+            })
+        </script>
+        <script src="{% static 'reader/display.js' %}"></script>
+    
+        <style>
+
+        /* covering the whole page including book content and modals */
+        #everything_wrap_div {
+
+            height: 100%;
+            max-width: 80%;
+            overflow-x: hidden;
+           
+        }
+
+    
+        #menu_button_div {
+
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 5px;
+            border: 1px solid #888;
+            border: 1px solid #888;
+            bottom: 0;
+            box-sizing: border-box;
+            height: 6vh;
+            overflow: hidden;
+            padding: 6px;
+            position: fixed;
+            right: 0;
+            width: 10vw;
+
+            
+            }
+        /* the button to open controlbox with all the buttons */
+        #menu_button {
+
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+            height: 100%;
+            padding: 5px;
+            width: 100%;
+
+            }
+
+        /* the link in the top right corner to go back to the whole book or the book list */
+        #back_to_book_div {
+
+            box-sizing: border-box;
+            display: block;
+            font-size: 1.1rem;
+            height: 7vh;
+            overflow: hidden;
+            padding: 10px;
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 10vw;
+            z-index: 10;
+            
+        
+        }
+        /* the div element containing the notepad and related elements */
+        #notepad_div {
+
+            background-color: grey; /* Only visible when the modal is activated */
+            border: 1px solid #888;
+            bottom: 0;
+            box-sizing: border-box; /* Ensure padding and border are included in the width/height */
+            display: none;
+            height: 43vh;
+            left: 0;
+            overflow: auto;
+            padding: 10px;
+            position: fixed;
+            width: 30vw;
+            z-index: 40;
+
+        }
+
+        /* the div elements containing the textareas for the note text and note tags */
+        .note_div {
+
+                margin-bottom: 1rem;
+                margin-left: 1rem;
+
+            }
+        
+        /* the button to save the note */
+        #save_note {
+
+            border-radius: 5px;
+            box-sizing: border-box; /* Ensure padding is included in the width/height */
+            font-size: 14px; /* Button font size */
+            padding: 0.5rem;
+
+            }
+        /* the box (modal) containing the buttons to change the style and open the notepad */
+        #controlbox {
+
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 5px;
+            border: 1px solid #888;
+            box-sizing: border-box; 
+            display: none; /* this gets toggled through Javascript function to make it visible */
+            height: 30vh; 
+            left: 50%;
+            overflow: hidden; 
+            padding: 10px;
+            position: fixed;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 20vw;
+            z-index: 30;
+
+        }
+
+        .button_container {
+
+                align-items: center;
+                display: flex;
+                flex-wrap: wrap;
+                height: 25%; /* Four rows of buttons, so equal height */
+                justify-content: space-between; /* Add space between the buttons */
+                width: 100%; 
+
+            }
+
+        .button_div {
+
+            align-items: center;
+            box-sizing: border-box;
+            display: flex;
+            flex: 1; 
+            justify-content: center; 
+            min-width: 100px; 
+            padding: 0 10px;
+            margin-bottom: 5px;
+            
+
+        }
+
+
+        .control_button {
+
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: Arial;
+            font-size: 16px;
+            height: 30%;
+            padding: 5px;
+            width: 100%; /* Make buttons fill their flex item container */
+
+        }
+            /* class which is toggled via Javascript classlist.toggle */
+        .reading_mode {
+          
+            line-height: 1.6;           
+            margin: 0 auto;             
+            max-width: 800px;           
+            padding: 20px;
+
+        }
+
+
+    /* From tablets in portrait mode on up, including smartphones */
+    @media screen and (max-width: 900px) {
+
+            /* larger button on smaller screens */
+        #menu_button_div {
+            width: auto; 
+            height: auto; 
+        
+            
+        }
+        #menu_button {
+            margin: 1px;
+        }
+
+        #back_to_book_div {
+            height: 10vh;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            overflow: hidden;        
+            text-overflow: ellipsis;
+            width: 12vw; /* wider so that the text is not too short on smaller screens */
+        }
+
+        #notepad_div {
+            width: 60vw; /* Take up more width on mobile */
+            
+            padding: 5px;
+        }
+
+        #everything_wrap_div {
+            margin-left: 1rem; /* Reduce left margin */
+        }
+
+        #controlbox {
+            width: auto; /* Make modal smaller on mobile */
+            height: auto;
+        }
+
+        .button_container {
+            flex-direction: column; /* Ensure vertical stacking on mobile */
+            align-items: stretch; /* Stretch the buttons to full width */
+            margin-bottom: 0px;
+        }
+
+        .button_div {
+            width: 100%; /* Make each button take up full width */
+            justify-content: center; /* Center buttons */
+            margin-bottom: 10px; /* Add space between buttons */
+        }
+
+        .control_button {
+            width: 100%;
+            padding: 10px;
+        }
+
+        .reading_mode {
+            padding: 15px;
+        }
+    }
+
+    /* To support Landscape mode on tablets and smartphones */
+    @media (min-width: 750px) and (orientation: landscape) {
+        
+        #controlbox {
+            height: auto;
+        }
+        #menu_button_div {
+            height: auto;
+            width: 10vw;
+        }
+            }
+
+        
+        /* CSS code of the Epub file */
+            {{ style }}
+
+
+
+
+
+
+
+
+    .darkmode {
+        background-color: #121212 !important;
+        color: #E0E0E0 !important;
+        }
+
+    .darkmode a {
+    color: #BB86FC !important;
+    }
+
+    .sepiamode {
+        background-color: #f4e1c1 !important;
+        color: #4e4e4e !important;
+        }
+
+    .sepiamode a {
+    color: #d77f6f !important;
+    }
+
+    .bluelightmode {
+        background-color: #f2e6d9 !important;
+        color: #3b3b3b !important;
+        }
+
+    .bluelightmode a {
+    color: #6c4f47 !important;
+    }
+
+    .lightmode {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        }
+
+    .lightmode a {
+    color: #1E90FF !important;
+    }
+
+
+    </style>      
+        
+    </head>
+    <body>
+        <div id="everything_wrap_div" style="margin-left: 3rem;" >
+            <div id="book_wrap_div" style="font-size: 100%">
+              
+                <p>
+              
+                {% for item in content %}
+                
+                {{ item |safe }}
+                {% endfor %}
+                </p>
+            </div>
+
+
+            {% if chapter %}
+            <div id="back_to_book_div">
+                <a href="{% url 'reader:display' file=ebookid  %}">Go back to full book</a>
+
+            </div>
+            {% else %}
+            <div id="back_to_book_div">
+                <a href="{% url 'reader:booklist' %}">Back to book list</a>
+            </div>
+            {% endif %}
+
+            <div id="menu_button_div">
+                <button id="menu_button">Open Menu</button>
+            </div>
+
+            <div id="controlbox">
+                <div class="button_container">
+                    <div class="button_div">
+                        <button class="control_button" id="increase-fontsize">Increase<br>Fontsize</button>
+                    </div>
+                    <div class="button_div">
+                        <button class="control_button" id="decrease-fontsize">Decrease<br>Fontsize</button>
+                    </div>
+                </div>
+                <div class="button_container">
+                    <div class="button_div">
+                        <button class="control_button" id="open-notepad">Open<br>Notepad</button>
+                    </div>
+                    <div class="button_div">
+                        <button class="control_button" id="reading_button">Reading<br>Mode</button>
+                    </div>
+
+                </div>
+                <div class="button_container">
+                    <div class="button_div">
+                        <button class="control_button" id="dark-mode">Dark<br>Mode</button>
+                    </div>
+                    <div class="button_div">
+                        <button class="control_button" id="light-mode">Light<br>Mode</button>
+                    </div>
+                </div>
+                <div class="button_container">
+                    <div class="button_div">
+                        <button class="control_button" id="sepia-mode">Sepia<br>Mode</button>
+                    </div>
+                    <div class="button_div">
+                        <button class="control_button" id="bluelight-mode">Bluelight<br>Mode</button>
+                    </div>
+                </div>
+            </div>
+            <div id="notepad_div" data-book="{{ ebookid }}">
+                <div>
+                    <h2 style="margin-left: 1rem;">Notepad</h1>
+                </div>
+                <div>
+                    <div class="note_div">
+                        <textarea placeholder="Optional: Add tags here, separated by single space:" id="note-tags" rows="2" cols="50"></textarea>
+                    </div>
+                </div>
+                <div>
+                    <div class="note_div">
+                        <textarea placeholder="Add your note here:"id="note-text" rows="12" cols="50"></textarea>
+                    </div>
+                </div>
+                <div style="position: sticky; bottom: 0;" class="note_div">
+                    <button id="save_note">Save Note</button>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="conatiner mx-5">
+    
+    
+    <form action="/notes" id="choose-date" method="post">
+      {% csrf_token %}
+     <div class="row mx-3 my-2">
+        <div class="col-md-4 my-1">
+          <label for="start">Start date:</label> 
+          <input type="date" id="start" name="start-date" value="" />
+        </div>
+        <div class="col-md-4 my-1">
+          <label for="end">End date:</label> 
+          <input type="date" id="end" name="end-date" value="" />
+        </div>
+     </div>
+      
+       <div class="row mx-3 my-2">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-4">
+              <select class="form-control" name="book">
+                <option value="">Optional: Choose Book </option>
+                {% for book in books %}
+                <option value="{{ book.id }}">{{ book.booktitle }}</option>
+                {% endfor %}
+              </select>
+            </div>
+       </div>
+ 
+        <div class="row mx-3 my-2">
+          <div class="col-12 col-sm-10 col-md-8 col-lg-6"><textarea class="form-control" name="tags" rows="2" placeholder="Put tags here:"></textarea></div>
+        </div>
+
+      
+      <div class="row mx-3 my-2">
+        <div class="col"><button class="btn btn-primary" type="submit" id="submit-date-search">Search Notes</button></div>
+        <div class="col"><button class="btn btn-secondary" type="reset" id="reset-form">Reset Form</button></div>
+        <div class="col"></div>
+        <div class="col"></div>
+      </div>
+      
+
+
+
+      
+    </form>
+     
+          <div class="h1 my-5 fs-2 fw-semibold text-dark border-bottom px-2"> {{ text }} </div>
+
+     
+      {% for note in notes %}
+  
+      <div class="card my-2 mx-0 mx-md-1">
+          <div class="card-body">
+          <h5 class="card-title">
+              {% for tag in note.tags.all %}
+              <a href="{% url 'reader:notes_tag' tag=tag.name %}">{{ tag.name }}</a>
+              {% endfor %}
+              </h5>
+          <h5 class="card-title"><a href="{% url 'reader:notes_book' book=note.book.id %}" >{{ note.book.booktitle }}</a> Book ID: {{ note.book.id }}</h5>
+          <h6 class="card-subtitle mb-2 text-muted"> {{ note.timestamp }} </h6>
+          <p id="text-{{ post.id }}" class="card-text">{{ note.text }}</p>
+          </div>
+      </div>
+
+  {% endfor %}
+ </div>
+
+
+ <div class="mx-5 my-3" id="back-to-all-notes-div">
+    <a href="{% url 'reader:notes'  %}"><h5>Go back to all Notes</h5></a>
+  </div>
+
+{% endblock %}

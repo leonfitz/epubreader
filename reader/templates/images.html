@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block body %}
+
+{% if zipped_data %}
+{% for url, path in zipped_data %}
+
+
+<div class="container mx-3 my-5">
+    <div>
+        <img width="80%" src="{{ url }}" alt="Book Image" style="">
+        <figcaption class="mt-2 text-muted text-break"> {{ path }} </figcaption>
+    </div>
+    
+</div>
+
+
+{% endfor %}
+
+{% else %}
+
+<div class="h1 my-5 fs-2 fw-semibold text-dark ml-5">This book doesn't contain any images</div>
+
+{% endif %}
+
+{% endblock %}

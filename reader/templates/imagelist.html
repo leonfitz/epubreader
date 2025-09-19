@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block body %}
+        <div class="mx-5">
+            <div class="h1 my-5 fs-2 fw-semibold text-dark">View Images Per Book</div>
+
+
+            {% for book in books %}
+
+            <div class="card my-2">
+              <div class="card-body">
+              <h5 class="card-title">
+                <a href="{% url 'reader:imageview' book.id %}"> <h4>{{ book.booktitle }}</h4></a>
+                  </h5>
+                  {% if book.author %}
+              <h5 class="card-title">Author: {{ book.author }} </h5>
+                  {% else %}
+              <h5 class="card-title text-muted">No author assigned</h5>
+                  {% endif %}
+                  {% if book.category %}
+              <h6 class="card-subtitle mb-2">Category: {{ book.category }}</h6>
+                  {% else %}
+              <h6 class="card-subtitle mb-2 text-muted">No category assigned</h6>
+                  {% endif %}
+              </div>
+          </div>
+            {% endfor %}
+
+        </div>
+{% endblock %}
