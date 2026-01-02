@@ -13,7 +13,10 @@ class Book(models.Model):
     category = models.CharField(max_length=100, blank=True, null=False, default="")
     timestamp = models.DateTimeField(auto_now_add=True)
     cover = models.CharField(max_length=100, blank=True, null=False, default="display/ebooks/reader/static/reader/No_Cover.jpg")
-    
+    creator = models.CharField(max_length=100, blank=True, null=False, default="")
+    title = models.CharField(max_length=100, blank=True, null=False, default="")
+    language = models.CharField(max_length=100, blank=True, null=False, default="")
+
     def get_id(self):
         return self.id
 

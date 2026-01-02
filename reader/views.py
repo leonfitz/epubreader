@@ -26,7 +26,7 @@ from django.core.files.base import ContentFile
 from pathlib import Path
 from django.http import FileResponse
 from django.contrib import messages
-
+from pypdf import PdfReader
 
 
 # Create your views here.
@@ -56,26 +56,47 @@ def index(request):
 
 
                     file_path = new_book.file.path
-                    book = epub.read_epub(file_path)
-                    images = book.get_items_of_type(ebooklib.ITEM_IMAGE)
-                    cover = book.get_items_of_type(ebooklib.ITEM_COVER)
-                    if cover:
-                        for cover1 in cover:
-                            cover_path = os.path.normpath(cover1.file_name)
-                            cover_path = f"display/images/{new_book.id}/{cover_path}"
-                            new_book.cover = cover_path
-                            new_book.save()
-                    cover_new = book.get_items_of_type(ebooklib.ITEM_COVER)
-                    all_images = chain(cover_new, images)
-                    for image in all_images:
-                        name = os.path.normpath(image.file_name)
 
-                        new_image_object = Image(book=new_book)
-                        with ContentFile(image.get_content()) as content_file:
-                            new_image_object.file.save(name, content_file, save=False)
-                            new_image_object.save()
-                    
-                    
+                    if file_path.endswith(".epub"):
+                        book = epub.read_epub(file_path)
+                        images = book.get_items_of_type(ebooklib.ITEM_IMAGE)
+                        cover = book.get_items_of_type(ebooklib.ITEM_COVER)
+                        if cover:
+                            for cover1 in cover:
+                                cover_path = os.path.normpath(cover1.file_name)
+                                cover_path = f"display/images/{new_book.id}/{cover_path}"
+                                new_book.cover = cover_path
+                                new_book.save()
+                        cover_new = book.get_items_of_type(ebooklib.ITEM_COVER)
+                        all_images = chain(cover_new, images)
+                        for image in all_images:
+                            name = os.path.normpath(image.file_name)
+
+                            new_image_object = Image(book=new_book)
+                            with ContentFile(image.get_content()) as content_file:
+                                new_image_object.file.save(name, content_file, save=False)
+                                new_image_object.save()
+                        creator = book.get_metadata('DC', 'creator')
+                        if creator[0]:
+                            new_book.creator = creator[0]
+                        title = book.get_metadata('DC', 'title')
+                        if title[0]:
+                            new_book.title = title[0]
+                        language = book.get_metadata('DC', 'language')
+                        if language[0]:
+                            new_book.language = language[0]
+                        new_book.save()
+                    if file_path.endswith(".pdf"):
+                        reader = PdfReader(file_path)
+                        meta = reader.xmp_metadata
+                        #rest, creator = meta.dc_creator.split(":")
+                        #new_book.creator = creator.strip("")
+                        creator = meta.dc_creator[0]
+                        title = meta.dc_title["x-default"]
+                        #title = meta.dc_title
+                        language = meta.dc_language
+                        print("HERE:", creator, title, language)
+
                     messages.success(request, "Your book was successfully uploaded")
                     return HttpResponseRedirect("/booklist")
                 # making sure no unused files remain after unsuccessful upload attempts
@@ -109,9 +130,25 @@ def booklist(request):
         
     authors = {book.author for book in Book.objects.all() if book.author}
     categories = {book.category for book in Book.objects.all() if book.category}
+    dc_keys = [
+        "title", "creator", "identifier", "language",
+        "publisher", "description", "date", "subject", "rights"
+        ]
 
+    datalist = []
+    for book in books:
+        metadata = {}
+        if book.file.path.endswith(".epub"):
 
-    return render(request, "list.html", {"books": books, "authors": authors, "categories": categories, "text": text })
+            readbook = epub.read_epub(book.file.path)
+            for key in dc_keys:
+                values = readbook.get_metadata('DC', key)
+                if values:   # only store if exists
+                    metadata[key] = values
+                    datalist.append(metadata)
+    
+    
+    return render(request, "list.html", {"books": books, "authors": authors, "categories": categories, "text": text, "datalist": datalist })
 
 
 def display_file(request, file):
@@ -120,11 +157,23 @@ def display_file(request, file):
             current_book = Book.objects.get(pk=file)
             file_path = current_book.file.path
             print(file_path)
-            book = epub.read_epub(file_path)
         # serving error page if variable file is a number which is not a valid Book ID
         except Exception as e:
             return render(request, "errorpage.html", {"text": "There is no book in your library matching this ID. You can see the assigned IDs below the respective title in your booklist.", "error": e })
+        
 
+        if file_path.endswith(".pdf"):
+            try:
+                return FileResponse(open(file_path, 'rb'), content_type='application/pdf')
+            except FileNotFoundError:
+                raise Http404()
+
+
+        try:
+            book = epub.read_epub(file_path)
+        except Exception as e:
+            return render(request, "errorpage.html", {"text": "There is no book in your library matching this ID. You can see the assigned IDs below the respective title in your booklist.", "error": e })
+    
         # get CSS of the book
         styles = book.get_items_of_type(ebooklib.ITEM_STYLE)
         style = ""
